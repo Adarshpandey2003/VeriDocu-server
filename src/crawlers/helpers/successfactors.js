@@ -52,23 +52,55 @@ export async function fetchSuccessFactorsJobs(careerUrl) {
     } catch (_) {}
   });
 
-  // Fallback: scan HTML for job-title links (SAP, some SF pages)
+  // SF "Recruiting Marketing" portals (jobs.<company>.com) render a plain HTML
+  // table: <tr class="data-row"> with a.jobTitle-link and span.jobLocation.
+  // Parse those rows properly — they carry the real detail URL, which the
+  // pipeline then enriches into a full description.
   if (jobs.length === 0) {
-    $('a[href*="/job/"], a[href*="/careers/"], [class*="job-title"] a, [class*="jobTitle"] a').each((_, el) => {
+    const seen = new Set();
+    $('tr.data-row').each((_, row) => {
+      const $row = $(row);
+      const $a = $row.find('a.jobTitle-link').first();
+      const href = $a.attr('href') || '';
+      const title = $a.text().trim();
+      if (!title || !href || !/\/job\//.test(href)) return;
+      const applyUrl = absUrl(href, careerUrl);
+      const externalId = (href.match(/\/(\d+)\/?$/) || [])[1] || href;
+      if (seen.has(externalId)) return;
+      seen.add(externalId);
+      const location = $row.find('.jobLocation').first().text().trim();
+      jobs.push({
+        externalId,
+        title,
+        location,
+        description: '', // enriched from the detail page by the pipeline
+        applyUrl,
+        employmentType: 'Full-time',
+        requiredSkills: [],
+      });
+    });
+  }
+
+  // Last-resort generic link scan (skips header/sort links).
+  if (jobs.length === 0) {
+    const seen = new Set();
+    $('a[href*="/job/"]').each((_, el) => {
       const $a = $(el);
       const href = $a.attr('href') || '';
       const text = $a.text().trim();
-      if (text && href && text.length > 3) {
-        jobs.push({
-          externalId: href.split('/').pop() || href,
-          title: text,
-          location: '',
-          description: text,
-          applyUrl: absUrl(href, careerUrl),
-          employmentType: 'Full-time',
-          requiredSkills: [],
-        });
-      }
+      if (!text || text.length < 4 || href.startsWith('?')) return;
+      const key = absUrl(href, careerUrl);
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      jobs.push({
+        externalId: (href.match(/\/(\d+)\/?$/) || [])[1] || href,
+        title: text,
+        location: '',
+        description: '',
+        applyUrl: key,
+        employmentType: 'Full-time',
+        requiredSkills: [],
+      });
     });
   }
 

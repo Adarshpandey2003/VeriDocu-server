@@ -142,6 +142,8 @@ export async function extractDescriptionFromHtml(html) {
     '.dang-inner-html',
     'section[class*="description"]',
     'div[itemprop="description"]',
+    '[itemprop="description"]',   // SuccessFactors RMK uses a <span>
+    '.jobdescription',            // SuccessFactors RMK inner class
   ];
   let bodyDesc = '';
   for (const sel of SELECTORS) {

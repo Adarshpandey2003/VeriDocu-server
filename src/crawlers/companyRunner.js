@@ -308,22 +308,24 @@ async function dispatchAdapter(atsType, boardKey, careerUrl, maxJobs, ctx, compa
       return raw.slice(0, maxJobs);
     }
 
+    // These three helpers return jobs already in the normalized crawler shape —
+    // re-mapping them through normalizeJob would wipe fields (externalId etc.).
     case 'successfactors': {
-      const { fetchSuccessFactorsJobs, normalizeJob } = await import('./helpers/successfactors.js');
+      const { fetchSuccessFactorsJobs } = await import('./helpers/successfactors.js');
       const raw = await fetchSuccessFactorsJobs(careerUrl);
-      return raw.map(normalizeJob).slice(0, maxJobs);
+      return raw.slice(0, maxJobs);
     }
 
     case 'taleo': {
-      const { fetchTaleoJobs, normalizeJob } = await import('./helpers/taleo.js');
+      const { fetchTaleoJobs } = await import('./helpers/taleo.js');
       const raw = await fetchTaleoJobs(careerUrl);
-      return raw.map(normalizeJob).slice(0, maxJobs);
+      return raw.slice(0, maxJobs);
     }
 
     case 'icims': {
-      const { fetchICimsJobs, normalizeJob } = await import('./helpers/icims.js');
+      const { fetchICimsJobs } = await import('./helpers/icims.js');
       const raw = await fetchICimsJobs(careerUrl);
-      return raw.map(normalizeJob).slice(0, maxJobs);
+      return raw.slice(0, maxJobs);
     }
 
     case 'custom':

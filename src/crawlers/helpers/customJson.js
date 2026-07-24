@@ -73,7 +73,11 @@ export function normalizeJob(raw, config, careerUrl) {
   let loc = val('location');
   if (Array.isArray(loc)) loc = [...new Set(loc.map(String).filter(Boolean))].join(', ');
 
-  const applyUrl = String(val('applyUrl') || careerUrl || '');
+  let applyUrl = String(val('applyUrl') || careerUrl || '');
+  // Absolutize relative paths (e.g. Amazon's job_path "/en/jobs/…") against the API origin.
+  if (applyUrl.startsWith('/') && config?.apiUrl) {
+    try { applyUrl = new URL(applyUrl, config.apiUrl).toString(); } catch { /* keep as-is */ }
+  }
 
   let externalId = val('externalId');
   if ((externalId == null || externalId === '') && applyUrl) {
