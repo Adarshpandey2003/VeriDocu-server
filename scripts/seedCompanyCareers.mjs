@@ -31,6 +31,13 @@ const SOURCES = [
       arrayPath: 'Jobs',
       fields: { externalId: 'JobId', title: 'JobTitle', description: 'JobDescription', location: 'Location[].Address', employmentType: 'Department' },
     } },
+  { name: 'Leverage Edu', slug: 'leverage-edu', domain: 'leverageedu.com',
+    careerUrl: 'https://leverageedu.com/work-with-us/', ats: 'custom-json', enabled: true,
+    selectors: {
+      apiUrl: 'https://api.leverageedu.com/services/ip/careers/get-job-list?category=&job_location=&job_type=',
+      arrayPath: 'data[].jobs',
+      fields: { externalId: 'career_id', title: 'job_roles', description: 'job_description', location: 'job_location', employmentType: 'job_type' },
+    } },
 
   // ── Registered, disabled: Darwinbox (Cloudflare + obfuscated API) ───────
   { name: 'PhysicsWallah', slug: 'physicswallah-ext', domain: 'pw.live',
@@ -41,7 +48,6 @@ const SOURCES = [
     careerUrl: 'https://bhartifoundation.darwinbox.in/ms/candidatev2/main/careers/allJobs', ats: 'darwinbox', boardKey: 'main', enabled: false },
 
   // ── Registered, disabled: custom SPAs (no public API — need selectors) ──
-  { name: 'Leverage Edu',   slug: 'leverage-edu-ext',   domain: 'leverageedu.com',   careerUrl: 'https://leverageedu.com/work-with-us/', ats: 'custom', enabled: false },
   { name: 'In-Country',     slug: 'in-country-ext',     domain: 'in-country.com',     careerUrl: 'https://in-country.com/jobs', ats: 'custom', enabled: false },
   { name: 'CollegeDekho',   slug: 'collegedekho-ext',   domain: 'collegedekho.com',   careerUrl: 'https://www.collegedekho.com/careers/', ats: 'custom', enabled: false },
   { name: 'Testbook',       slug: 'testbook-ext',       domain: 'testbook.com',       careerUrl: 'https://testbook.com/careers', ats: 'custom', enabled: false },

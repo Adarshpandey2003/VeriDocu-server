@@ -53,7 +53,10 @@ export async function fetchCustomJson(config) {
   });
   if (!res.ok) throw new Error(`custom-json ${apiUrl} returned ${res.status}`);
   const data = await res.json();
-  const arr = config.arrayPath ? resolve(data, config.arrayPath) : data;
+  let arr = config.arrayPath ? resolve(data, config.arrayPath) : data;
+  // Flatten one level of nesting (e.g. arrayPath "data[].jobs" yields an array of
+  // per-category job arrays that we flatten into a single job list).
+  if (Array.isArray(arr) && arr.length && Array.isArray(arr[0])) arr = arr.flat();
   return Array.isArray(arr) ? arr : [];
 }
 
