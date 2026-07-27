@@ -1,0 +1,627 @@
+[
+  {
+    "name": "AdGlobal360",
+    "slug": "adglobal360-ext",
+    "logo_url": "https://www.google.com/s2/favicons?domain=adglobal360.com&sz=128",
+    "career_page_url": "https://www.adglobal360.com/career",
+    "ats_type": "custom",
+    "board_key": null,
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "American Express",
+    "slug": "american-express",
+    "logo_url": "https://www.google.com/s2/favicons?domain=www.americanexpress.com&sz=128",
+    "career_page_url": "https://www.americanexpress.com/careers",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Apple",
+    "slug": "apple-ext",
+    "logo_url": "https://www.google.com/s2/favicons?domain=apple.com&sz=64",
+    "career_page_url": "https://jobs.apple.com/",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Barmilko",
+    "slug": "barmilko",
+    "logo_url": null,
+    "career_page_url": "https://www.barmilko.com/careers/",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Bharti Foundation",
+    "slug": "bharti-foundation-ext",
+    "logo_url": "https://www.google.com/s2/favicons?domain=bhartifoundation.org&sz=128",
+    "career_page_url": "https://bhartifoundation.darwinbox.in/ms/candidatev2/main/careers/allJobs",
+    "ats_type": "darwinbox",
+    "board_key": "main",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Capgemini",
+    "slug": "capgemini-ext",
+    "logo_url": "https://www.google.com/s2/favicons?domain=capgemini.com&sz=64",
+    "career_page_url": "https://www.capgemini.com/careers/",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "DigiCoders Technologies",
+    "slug": "digicoders-technologies",
+    "logo_url": null,
+    "career_page_url": "https://digicoders.in/careers/",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Droom",
+    "slug": "droom-ext",
+    "logo_url": "https://www.google.com/s2/favicons?domain=droom.in&sz=128",
+    "career_page_url": "https://droom.in/career",
+    "ats_type": "custom",
+    "board_key": null,
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Ferry Infotech",
+    "slug": "ferry-infotech",
+    "logo_url": "https://www.google.com/s2/favicons?domain=ferryinfotech.com&sz=128",
+    "career_page_url": "https://ferryinfotech.com/career/",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "GeeBee Education",
+    "slug": "geebee-ext",
+    "logo_url": "https://www.google.com/s2/favicons?domain=geebeeworld.com&sz=128",
+    "career_page_url": "https://www.geebeeworld.com/careers",
+    "ats_type": "custom",
+    "board_key": null,
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Goldman Sachs",
+    "slug": "goldman-sachs-ext",
+    "logo_url": "https://www.google.com/s2/favicons?domain=goldmansachs.com&sz=64",
+    "career_page_url": "https://www.goldmansachs.com/careers/jobs/",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Google",
+    "slug": "google-ext",
+    "logo_url": "https://www.google.com/s2/favicons?domain=google.com&sz=64",
+    "career_page_url": "https://careers.google.com/",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "HSBC",
+    "slug": "hsbc",
+    "logo_url": "https://www.google.com/s2/favicons?domain=www.hsbc.com&sz=128",
+    "career_page_url": "https://portal.careers.hsbc.com/careers?location=India",
+    "ats_type": "custom-json",
+    "board_key": "",
+    "enabled": false,
+    "selectors": {
+      "apiUrl": "https://portal.careers.hsbc.com/api/apply/v2/jobs/563774612017729/jobs?domain=hsbc.com&start={page}&num=10",
+      "fields": {
+        "title": "name",
+        "location": "location",
+        "externalId": "id",
+        "employmentType": "department"
+      },
+      "paging": {
+        "step": 10,
+        "pages": 20,
+        "start": 0
+      },
+      "arrayPath": "positions",
+      "urlTemplate": "https://portal.careers.hsbc.com/careers/job/{id}"
+    },
+    "last_error": "Public jobs API only exposes China listings; India roles not reachable via API"
+  },
+  {
+    "name": "In-Country",
+    "slug": "in-country-ext",
+    "logo_url": "https://www.google.com/s2/favicons?domain=in-country.com&sz=128",
+    "career_page_url": "https://in-country.com/jobs",
+    "ats_type": "custom",
+    "board_key": null,
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Indeed",
+    "slug": "indeed",
+    "logo_url": "https://www.google.com/s2/favicons?domain=www.indeed.jobs&sz=128",
+    "career_page_url": "https://www.indeed.jobs/",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Infosys",
+    "slug": "infosys-ext",
+    "logo_url": "https://www.google.com/s2/favicons?domain=infosys.com&sz=64",
+    "career_page_url": "https://www.infosys.com/careers/",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Intellicus",
+    "slug": "intellicus",
+    "logo_url": "https://www.google.com/s2/favicons?domain=www.intellicus.com&sz=128",
+    "career_page_url": "https://www.intellicus.com/careers/",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "JPMorgan Chase",
+    "slug": "jpmorgan-chase",
+    "logo_url": "https://www.google.com/s2/favicons?domain=jpmc.fa.oraclecloud.com&sz=128",
+    "career_page_url": "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/requisitions",
+    "ats_type": "taleo",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "JSW Group",
+    "slug": "jsw-group",
+    "logo_url": "https://www.google.com/s2/favicons?domain=www.jsw.in&sz=128",
+    "career_page_url": "https://www.jsw.in/careers",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Juniper Networks",
+    "slug": "juniper-networks",
+    "logo_url": "https://www.google.com/s2/favicons?domain=careers.juniper.net&sz=128",
+    "career_page_url": "https://careers.juniper.net/",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "KPMG",
+    "slug": "kpmg",
+    "logo_url": "https://www.google.com/s2/favicons?domain=kpmg.com&sz=128",
+    "career_page_url": "https://kpmg.com/in/en/careers/experienced-professionals.html",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Larsen & Toubro (L&T)",
+    "slug": "larsen-toubro-l-t-ext",
+    "logo_url": "https://www.google.com/s2/favicons?domain=larsentoubrolt.com&sz=64",
+    "career_page_url": "https://careers.larsentoubro.com/",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Lenskart",
+    "slug": "lenskart-ext",
+    "logo_url": "https://www.google.com/s2/favicons?domain=lenskart.com&sz=128",
+    "career_page_url": "https://www.lenskart.com/careers-at-lenskart",
+    "ats_type": "custom",
+    "board_key": null,
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Mahindra Group",
+    "slug": "mahindra-group",
+    "logo_url": "https://www.google.com/s2/favicons?domain=jobs.mahindracareers.com&sz=128",
+    "career_page_url": "https://jobs.mahindracareers.com",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Meta",
+    "slug": "meta",
+    "logo_url": null,
+    "career_page_url": "https://www.metacareers.com/",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Microsoft",
+    "slug": "microsoft",
+    "logo_url": "https://www.google.com/s2/favicons?domain=careers.microsoft.com&sz=128",
+    "career_page_url": "https://careers.microsoft.com/",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Myntra",
+    "slug": "myntra",
+    "logo_url": "https://www.google.com/s2/favicons?domain=jobs.myntra.com&sz=128",
+    "career_page_url": "https://jobs.myntra.com/home",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Netcore Cloud",
+    "slug": "netcore-ext",
+    "logo_url": "https://www.google.com/s2/favicons?domain=netcorecloud.com&sz=128",
+    "career_page_url": "https://netcorecloud.com/careers/",
+    "ats_type": "custom",
+    "board_key": null,
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Nowgray",
+    "slug": "nowgray",
+    "logo_url": "https://www.google.com/s2/favicons?domain=nowgray.com&sz=128",
+    "career_page_url": "https://nowgray.com/career/",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Ola",
+    "slug": "ola",
+    "logo_url": null,
+    "career_page_url": "https://careers.olacabs.com/",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Orange Health",
+    "slug": "orange-health-ext",
+    "logo_url": "https://www.google.com/s2/favicons?domain=orangehealth.in&sz=128",
+    "career_page_url": "https://orangehealth.darwinbox.in/ms/candidatev2/main/careers/allJobs",
+    "ats_type": "darwinbox",
+    "board_key": "main",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "ORTIS LABS",
+    "slug": "ortis-labs",
+    "logo_url": "https://www.google.com/s2/favicons?domain=www.ortislabs.com&sz=128",
+    "career_page_url": "https://www.ortislabs.com/careers/",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "PhysicsWallah",
+    "slug": "physicswallah-ext",
+    "logo_url": "https://www.google.com/s2/favicons?domain=pw.live&sz=128",
+    "career_page_url": "https://pwhr.darwinbox.in/ms/candidatev2/a62d7a6e288992/careers/allJobs",
+    "ats_type": "darwinbox",
+    "board_key": "a62d7a6e288992",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "PlanetSpark",
+    "slug": "planetspark-ext",
+    "logo_url": "https://www.google.com/s2/favicons?domain=planetspark.in&sz=128",
+    "career_page_url": "https://www.planetspark.in/careers",
+    "ats_type": "custom",
+    "board_key": null,
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "PwC",
+    "slug": "pwc",
+    "logo_url": "https://www.google.com/s2/favicons?domain=www.pwc.com&sz=128",
+    "career_page_url": "https://www.pwc.com/careers",
+    "ats_type": "custom",
+    "board_key": null,
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Reliance Industries",
+    "slug": "reliance-industries",
+    "logo_url": "https://www.google.com/s2/favicons?domain=careers.ril.com&sz=128",
+    "career_page_url": "https://careers.ril.com/",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Salesforce",
+    "slug": "salesforce-ext",
+    "logo_url": "https://www.google.com/s2/favicons?domain=salesforce.com&sz=64",
+    "career_page_url": "https://www.salesforce.com/company/careers/",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Siemens",
+    "slug": "siemens-ext",
+    "logo_url": "https://www.google.com/s2/favicons?domain=siemens.com&sz=64",
+    "career_page_url": "https://jobs.siemens.com/",
+    "ats_type": "custom",
+    "board_key": null,
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Tata Motors",
+    "slug": "tata-motors",
+    "logo_url": "https://www.google.com/s2/favicons?domain=careers.tatamotors.com&sz=128",
+    "career_page_url": "https://careers.tatamotors.com/",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "TCS",
+    "slug": "tcs",
+    "logo_url": "https://www.google.com/s2/favicons?domain=ibegin.tcs.com&sz=128",
+    "career_page_url": "https://ibegin.tcs.com/iBegin/jobs/search",
+    "ats_type": "custom",
+    "board_key": null,
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Tech Mahindra",
+    "slug": "tech-mahindra-ext",
+    "logo_url": "https://www.google.com/s2/favicons?domain=techmahindra.com&sz=64",
+    "career_page_url": "https://careers.techmahindra.com/JobListing.aspx",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Testbook",
+    "slug": "testbook-ext",
+    "logo_url": "https://www.google.com/s2/favicons?domain=testbook.com&sz=128",
+    "career_page_url": "https://testbook.com/careers",
+    "ats_type": "custom",
+    "board_key": null,
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "The Piccadily Lucknow",
+    "slug": "the-piccadily-lucknow",
+    "logo_url": "https://www.google.com/s2/favicons?domain=www.piccadily.co.in&sz=128",
+    "career_page_url": "https://www.piccadily.co.in/lucknow-hotel/careers/our-careers.html",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Uber",
+    "slug": "uber",
+    "logo_url": null,
+    "career_page_url": "https://www.uber.com/global/en/careers/list/?location=IND",
+    "ats_type": "custom-json",
+    "board_key": null,
+    "enabled": false,
+    "selectors": {
+      "body": {
+        "page": 0,
+        "limit": 50,
+        "params": {
+          "location": [
+            {
+              "country": "IND"
+            }
+          ]
+        }
+      },
+      "apiUrl": "https://www.uber.com/api/loadSearchJobsResults?localeCode=en",
+      "fields": {
+        "title": "title",
+        "location": "location.city",
+        "externalId": "id",
+        "description": "description",
+        "employmentType": "department"
+      },
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "x-csrf-token": "x"
+      },
+      "arrayPath": "data.results",
+      "urlTemplate": "https://www.uber.com/global/en/careers/list/{id}/"
+    },
+    "last_error": "API lists jobs but descriptions require browser fetch (403 on server-side detail pages)"
+  },
+  {
+    "name": "Unicommerce",
+    "slug": "unicommerce-ext",
+    "logo_url": "https://www.google.com/s2/favicons?domain=unicommerce.com&sz=128",
+    "career_page_url": "https://services.unicommerce.com/aboutus/careers",
+    "ats_type": "custom",
+    "board_key": null,
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Urban Company",
+    "slug": "urban-company-ext",
+    "logo_url": "https://www.google.com/s2/favicons?domain=urbancompany.com&sz=128",
+    "career_page_url": "https://careers.urbancompany.com/jobs",
+    "ats_type": "custom",
+    "board_key": null,
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Verve Nova Tech",
+    "slug": "verve-nova-tech",
+    "logo_url": "https://www.google.com/s2/favicons?domain=www.vervenovatech.com&sz=128",
+    "career_page_url": "https://www.vervenovatech.com/careers/",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "VMware",
+    "slug": "vmware",
+    "logo_url": null,
+    "career_page_url": "https://careers.vmware.com/",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Wbcom Designs",
+    "slug": "wbcom-designs",
+    "logo_url": "https://www.google.com/s2/favicons?domain=wbcomdesigns.com&sz=128",
+    "career_page_url": "https://wbcomdesigns.com/career/",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Websultanate Software Technologies",
+    "slug": "websultanate-software-technologies",
+    "logo_url": "https://www.google.com/s2/favicons?domain=careers.websultanate.com&sz=128",
+    "career_page_url": "https://careers.websultanate.com/",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Yocket",
+    "slug": "yocket-ext",
+    "logo_url": "https://www.google.com/s2/favicons?domain=yocket.com&sz=128",
+    "career_page_url": "https://careers.yocket.com/jobs/Careers",
+    "ats_type": "custom",
+    "board_key": null,
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Zoho",
+    "slug": "zoho",
+    "logo_url": "https://www.google.com/s2/favicons?domain=careers.zohorecruit.com&sz=128",
+    "career_page_url": "https://careers.zohorecruit.com/jobs/Careers",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  },
+  {
+    "name": "Zomato",
+    "slug": "zomato",
+    "logo_url": "https://www.google.com/s2/favicons?domain=www.eternal.com&sz=128",
+    "career_page_url": "https://www.eternal.com/careers",
+    "ats_type": "custom",
+    "board_key": "",
+    "enabled": true,
+    "selectors": null,
+    "last_error": null
+  }
+]

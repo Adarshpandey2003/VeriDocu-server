@@ -45,19 +45,48 @@ function resolve(obj, path) {
  */
 export async function fetchCustomJson(config) {
   if (!config || !config.apiUrl) throw new Error('custom-json: selectors.apiUrl is required');
-  const { apiUrl, method = 'GET', headers = {}, body } = config;
-  const res = await fetch(apiUrl, {
-    method,
-    headers: { 'User-Agent': UA, Accept: 'application/json', ...headers },
-    ...(body ? { body: typeof body === 'string' ? body : JSON.stringify(body) } : {}),
-  });
-  if (!res.ok) throw new Error(`custom-json ${apiUrl} returned ${res.status}`);
-  const data = await res.json();
-  let arr = config.arrayPath ? resolve(data, config.arrayPath) : data;
-  // Flatten one level of nesting (e.g. arrayPath "data[].jobs" yields an array of
-  // per-category job arrays that we flatten into a single job list).
-  if (Array.isArray(arr) && arr.length && Array.isArray(arr[0])) arr = arr.flat();
-  return Array.isArray(arr) ? arr : [];
+  const { apiUrl, method = 'GET', headers = {}, body, paging } = config;
+
+  const fetchOne = async (url, bodyOverride) => {
+    const payload = bodyOverride !== undefined ? bodyOverride : body;
+    const res = await fetch(url, {
+      method,
+      headers: { 'User-Agent': UA, Accept: 'application/json', ...headers },
+      ...(payload ? { body: typeof payload === 'string' ? payload : JSON.stringify(payload) } : {}),
+    });
+    if (!res.ok) throw new Error(`custom-json ${url} returned ${res.status}`);
+    const data = await res.json();
+    let arr = config.arrayPath ? resolve(data, config.arrayPath) : data;
+    // Flatten one level of nesting (e.g. arrayPath "data[].jobs" yields an array of
+    // per-category job arrays that we flatten into a single job list).
+    if (Array.isArray(arr) && arr.length && Array.isArray(arr[0])) arr = arr.flat();
+    return Array.isArray(arr) ? arr : [];
+  };
+
+  // Optional pagination. `paging` = { param, start, step, pages } where {page} in
+  // apiUrl/body is substituted with the running offset (or page number).
+  // Some portals cap page size, so several small requests are needed to reach India rows.
+  if (paging && paging.pages > 1) {
+    const { start = 1, step = 1, pages } = paging;
+    const out = [];
+    for (let i = 0; i < pages; i++) {
+      const val = start + i * step;
+      const url = apiUrl.replace(/\{page\}/g, String(val));
+      const bodyStr = body ? JSON.stringify(body).replace(/"\{page\}"|\{page\}/g, String(val)) : undefined;
+      let batch = [];
+      try {
+        batch = await fetchOne(url, bodyStr ? JSON.parse(bodyStr) : undefined);
+      } catch (e) {
+        if (i === 0) throw e; // first page must work
+        break;                // later pages: stop quietly
+      }
+      if (batch.length === 0) break;
+      out.push(...batch);
+    }
+    return out;
+  }
+
+  return fetchOne(apiUrl);
 }
 
 /**
@@ -73,13 +102,19 @@ export function normalizeJob(raw, config, careerUrl) {
   let loc = val('location');
   if (Array.isArray(loc)) loc = [...new Set(loc.map(String).filter(Boolean))].join(', ');
 
-  let applyUrl = String(val('applyUrl') || careerUrl || '');
+  let externalId = val('externalId');
+
+  let applyUrl = String(val('applyUrl') || '');
+  // Portals that don't return a job URL (Dell/Uber/LG) build one from the id.
+  if (!applyUrl && config?.urlTemplate && externalId != null && externalId !== '') {
+    applyUrl = String(config.urlTemplate).replace(/\{id\}/g, encodeURIComponent(String(externalId)));
+  }
+  if (!applyUrl) applyUrl = String(careerUrl || '');
   // Absolutize relative paths (e.g. Amazon's job_path "/en/jobs/…") against the API origin.
   if (applyUrl.startsWith('/') && config?.apiUrl) {
     try { applyUrl = new URL(applyUrl, config.apiUrl).toString(); } catch { /* keep as-is */ }
   }
 
-  let externalId = val('externalId');
   if ((externalId == null || externalId === '') && applyUrl) {
     externalId = applyUrl.split('/').filter(Boolean).pop();
   }
@@ -87,11 +122,20 @@ export function normalizeJob(raw, config, careerUrl) {
   const title = String(val('title') || '').trim();
   const skills = val('skills');
 
+  // `description` may be a single path or an array of paths to concatenate
+  // (e.g. Atlassian splits overview/responsibilities/qualifications).
+  let descHtml;
+  if (Array.isArray(f.description)) {
+    descHtml = f.description.map((p) => resolve(raw, p)).filter(Boolean).join('\n\n');
+  } else {
+    descHtml = val('description');
+  }
+
   return {
     externalId: externalId ? String(externalId) : (applyUrl || title),
     title,
     location: String(loc || '').trim(),
-    description: htmlToStructuredText(val('description') || '').slice(0, 8000) || title,
+    description: htmlToStructuredText(descHtml || '').slice(0, 8000) || title,
     applyUrl,
     employmentType: String(val('employmentType') || 'Full-time'),
     requiredSkills: Array.isArray(skills) ? skills.map(String).filter(Boolean) : (skills ? [String(skills)] : []),
