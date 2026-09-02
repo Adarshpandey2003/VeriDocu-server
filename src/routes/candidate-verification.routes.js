@@ -3,6 +3,7 @@ import pool from '../config/database.js';
 import { protect, authorize } from '../middleware/auth.js';
 import { createUpload } from '../utils/upload.js';
 import { supabase } from '../config/supabase.js';
+import { signImageUrl } from '../utils/supabaseStorage.js';
 import path from 'path';
 
 const router = express.Router();
@@ -46,17 +47,33 @@ router.get('/employment-history', protect, authorize('candidate'), async (req, r
         eh.notes,
         eh.verified_at,
         eh.created_at,
-        COALESCE(c.name, eh.company_name) as company_name
+        COALESCE(c.name, cn.name, eh.company_name) as company_name,
+        COALESCE(c.logo_url, cn.logo_url) as company_logo,
+        COALESCE(c.slug, cn.slug) as company_slug
       FROM employment_history eh
       LEFT JOIN companies c ON eh.company_id = c.id
+      -- Most rows were saved with a typed company name and no company_id, so
+      -- the id join alone finds no logo. Fall back to an exact name match.
+      LEFT JOIN LATERAL (
+        SELECT c2.name, c2.logo_url, c2.slug
+        FROM companies c2
+        WHERE eh.company_id IS NULL
+          AND eh.company_name IS NOT NULL
+          AND LOWER(TRIM(c2.name)) = LOWER(TRIM(eh.company_name))
+        ORDER BY c2.is_verified DESC NULLS LAST
+        LIMIT 1
+      ) cn ON TRUE
       WHERE eh.candidate_id = $1
       ORDER BY eh.start_date DESC
     `, [candidateId]);
 
-    const employments = result.rows.map(row => ({
+    // Logos are stored as bucket paths — the clients can only render them signed.
+    const employments = await Promise.all(result.rows.map(async row => ({
       id: row.id,
       position: row.position,
       companyName: row.company_name,
+      companyLogoUrl: await signImageUrl(row.company_logo),
+      companySlug: row.company_slug,
       location: row.location,
       startDate: row.start_date,
       endDate: row.end_date,
@@ -69,7 +86,7 @@ router.get('/employment-history', protect, authorize('candidate'), async (req, r
       notes: row.notes,
       verifiedAt: row.verified_at,
       createdAt: row.created_at
-    }));
+    })));
 
     res.json({ employments });
   } catch (error) {
@@ -384,13 +401,12 @@ router.get('/education-history', protect, authorize('candidate'), async (req, re
       SELECT 
         id,
         candidate_id,
-        institution_name,
+        institution,
         degree,
         field_of_study,
         start_date,
         end_date,
         is_current,
-        grade,
         description,
         verification_status,
         verification_type,
@@ -405,13 +421,12 @@ router.get('/education-history', protect, authorize('candidate'), async (req, re
 
     const educations = result.rows.map(row => ({
       id: row.id,
-      institutionName: row.institution_name,
+      institutionName: row.institution,
       degree: row.degree,
       fieldOfStudy: row.field_of_study,
       startDate: row.start_date,
       endDate: row.end_date,
       isCurrent: row.is_current,
-      grade: row.grade,
       description: row.description,
       verificationStatus: row.verification_status,
       verificationType: row.verification_type,

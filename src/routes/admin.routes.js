@@ -1365,7 +1365,7 @@ router.get('/educations', async (req, res, next) => {
         candidateId: row.candidate_id,
         candidateName: row.candidate_name,
         candidateEmail: row.candidate_email,
-        institutionName: row.institution_name,
+        institutionName: row.institution,
         degree: row.degree,
         fieldOfStudy: row.field_of_study,
         startDate: row.start_date,
@@ -1523,7 +1523,7 @@ router.put('/educations/:id', async (req, res, next) => {
     // Update education record
     const result = await pool.query(
       `UPDATE education_history 
-       SET institution_name = $1,
+       SET institution = $1,
            degree = $2,
            field_of_study = $3,
            start_date = $4,

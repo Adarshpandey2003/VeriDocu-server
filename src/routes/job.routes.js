@@ -935,6 +935,10 @@ router.get('/company/applicants', protect, async (req, res) => {
           cover_letter: app.cover_letter,
           resume_url: resumeUrl,
           application_answers: app.application_answers || null,
+          // Selected above but previously dropped here, so AIScoreChip on the
+          // applicants list never had a score to render.
+          ai_score: app.ai_score,
+          ai_summary: app.ai_summary,
           candidate_id: app.candidate_id,
           candidate_name: app.candidate_name || 'N/A',
           candidate_email: app.candidate_email,
@@ -1088,6 +1092,14 @@ router.get('/company/applicants/:applicationId', protect, async (req, res) => {
         coverLetter: app.cover_letter,
         resumeUrl: resumeSigned || app.resume_url,
         applicationAnswers: app.application_answers || null,
+        // AI screening lives on job_applications and is what AIScreeningReport /
+        // InterviewQuestionsPanel render; selected by ja.* but previously dropped here.
+        ai_score: app.ai_score,
+        ai_summary: app.ai_summary,
+        ai_strengths: app.ai_strengths || [],
+        ai_concerns: app.ai_concerns || [],
+        ai_screened_at: app.ai_screened_at,
+        ai_interview_questions: app.ai_interview_questions || null,
         // include job metadata so client can resolve question ids (application form)
         job: {
           id: app.job_id,
@@ -1610,9 +1622,13 @@ router.get('/applications/:applicationId', protect, async (req, res) => {
     }
     
     const app = result.rows[0];
-    
-    res.json({ 
-      success: true, 
+
+    // Logos are stored as bucket paths - the clients need a signed URL, the
+    // same way /applications/my-applications resolves them.
+    const signedLogoUrl = await signImageUrl(app.company_logo);
+
+    res.json({
+      success: true,
       application: {
         id: app.id,
         jobId: app.job_id,
@@ -1632,9 +1648,12 @@ router.get('/applications/:applicationId', protect, async (req, res) => {
           salaryMax: app.job_salary_max,
           requirements: app.job_requirements,
           company: app.company_name,
-          logo: app.company_logo,
+          logo: signedLogoUrl,
+          // The web detail page reads companyLogo; the list endpoint and the
+          // mobile app read logo. Send both so neither breaks.
+          companyLogo: signedLogoUrl,
           slug: app.company_slug,
-          description: app.company_description,
+          companyDescription: app.company_description,
           website: app.company_website
         }
       }

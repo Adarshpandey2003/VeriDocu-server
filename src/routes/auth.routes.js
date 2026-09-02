@@ -121,6 +121,13 @@ if (process.env.NODE_ENV !== 'production') console.log('🔥 Auth routes loaded'
 // Use global fetch (Node 18+) to call Google reCAPTCHA verify endpoint. If your Node runtime
 // does not include global fetch, install node-fetch and import it here.
 
+// reCAPTCHA v3 is browser-only — `grecaptcha` needs a DOM, and Google ships no v3
+// equivalent for native clients. The mobile app identifies itself with this header
+// and skips the check; every browser client still has to pass one.
+function isMobileClient(req) {
+  return String(req.get('x-client-platform') || '').toLowerCase() === 'mobile';
+}
+
 async function verifyRecaptchaToken(token, action = '') {
   const secret = process.env.RECAPTCHA_SECRET;
   if (!secret) {
@@ -393,7 +400,7 @@ router.post(
       const { name, email, password, accountType, companyName, recaptchaToken } = req.body;
 
       // Verify reCAPTCHA token if configured
-      if (process.env.RECAPTCHA_SECRET) {
+      if (process.env.RECAPTCHA_SECRET && !isMobileClient(req)) {
         const vr = await verifyRecaptchaToken(recaptchaToken, 'register');
         if (!vr.ok) {
           return next(new AppError('reCAPTCHA verification failed', 400));
@@ -575,7 +582,7 @@ router.post(
       const { email, password, recaptchaToken } = req.body;
 
       // Verify reCAPTCHA token if configured
-      if (process.env.RECAPTCHA_SECRET) {
+      if (process.env.RECAPTCHA_SECRET && !isMobileClient(req)) {
         const vr = await verifyRecaptchaToken(recaptchaToken, 'login');
         if (!vr.ok) {
           return next(new AppError('reCAPTCHA verification failed', 400));
@@ -978,44 +985,108 @@ router.post('/reset-password', [
 
 // ===== Google OAuth Routes =====
 
+// The browser flow ends by redirecting to CLIENT_URL, which the mobile app can
+// never receive. Native clients instead pass ?redirect_uri=<app-scheme URL> to
+// /google; we stash it against a random `state` (the only value Google carries
+// through the round trip, which doubles as CSRF protection) and redirect there
+// instead. The auth code itself is still exchanged over POST /google/exchange,
+// so no token ever travels in a URL.
+const oauthRedirectStore = new Map();
+const OAUTH_REDIRECT_TTL_MS = 10 * 60 * 1000;
+
+// Production only allows the app's own scheme. `exp://` and `exp+<slug>://` are
+// how Expo Go addresses a project on the dev machine, so they stay dev-only.
+const MOBILE_REDIRECT_SCHEMES = process.env.NODE_ENV === 'production'
+  ? ['veriboard://']
+  : ['veriboard://', 'exp://', 'exp+veriboard-mobile://'];
+
+function isAllowedMobileRedirect(uri) {
+  return typeof uri === 'string'
+    && uri.length <= 512
+    && MOBILE_REDIRECT_SCHEMES.some((scheme) => uri.startsWith(scheme));
+}
+
+function storeMobileRedirect(redirectUri) {
+  const state = crypto.randomBytes(16).toString('hex');
+  oauthRedirectStore.set(state, { redirectUri, expiresAt: Date.now() + OAUTH_REDIRECT_TTL_MS });
+  setTimeout(() => oauthRedirectStore.delete(state), OAUTH_REDIRECT_TTL_MS).unref?.();
+  return state;
+}
+
+function peekMobileRedirect(state) {
+  const entry = oauthRedirectStore.get(state);
+  if (!entry) return null;
+  if (entry.expiresAt <= Date.now()) {
+    oauthRedirectStore.delete(state);
+    return null;
+  }
+  return entry.redirectUri;
+}
+
+function consumeMobileRedirect(state) {
+  const redirectUri = peekMobileRedirect(state);
+  if (redirectUri) oauthRedirectStore.delete(state); // single-use
+  return redirectUri;
+}
+
+// Deep links look like `exp://10.0.0.2:8081/--/auth/callback`, which may already
+// carry a query string — append rather than assume we own the `?`.
+function withParams(base, params) {
+  const query = new URLSearchParams(params).toString();
+  return `${base}${base.includes('?') ? '&' : '?'}${query}`;
+}
+
 // Initiate Google OAuth flow
-router.get('/google',
+router.get('/google', (req, res, next) => {
+  const { redirect_uri: redirectUri } = req.query;
+
+  if (redirectUri && !isAllowedMobileRedirect(redirectUri)) {
+    return next(new AppError('Unsupported redirect_uri', 400));
+  }
+
   passport.authenticate('google', {
     scope: ['profile', 'email'],
-    session: false
-  })
-);
+    session: false,
+    ...(redirectUri ? { state: storeMobileRedirect(redirectUri) } : {}),
+  })(req, res, next);
+});
 
 // Google OAuth callback - generates auth code instead of JWT
 router.get('/google/callback',
   (req, res, next) => {
-    passport.authenticate('google', { 
-      failureRedirect: `${process.env.CLIENT_URL || 'http://localhost:3000'}/auth/login?error=google_auth_failed`,
-      session: false 
-    }, (err, user, info) => {
+    // Every failure path has to land somewhere the client can read, so mobile
+    // requests get their deep link back instead of the web login page.
+    const failed = (reason) => {
+      const mobileRedirect = consumeMobileRedirect(req.query.state);
+      const base = mobileRedirect || `${process.env.CLIENT_URL || 'http://localhost:3000'}/auth/login`;
+      return res.redirect(withParams(base, { error: reason }));
+    };
+
+    passport.authenticate('google', { session: false }, (err, user, info) => {
       if (err) {
         console.error('Passport authentication error:', err);
-        return res.redirect(`${process.env.CLIENT_URL || 'http://localhost:3000'}/auth/login?error=passport_error`);
+        return failed('passport_error');
       }
-      
+
       if (!user) {
         console.error('No user returned from passport');
-        return res.redirect(`${process.env.CLIENT_URL || 'http://localhost:3000'}/auth/login?error=no_user`);
+        return failed('no_user');
       }
-      
+
       req.user = user;
       next();
     })(req, res, next);
   },
   async (req, res) => {
+    const mobileRedirect = consumeMobileRedirect(req.query.state);
+    const clientUrl = process.env.CLIENT_URL || 'http://localhost:3000';
+
     try {
-      const clientUrl = process.env.CLIENT_URL || 'http://localhost:3000';
-      
       // Check if this is a new user who needs to complete registration
       if (req.user.isNewUser) {
         // Generate code for profile completion
         const profileCode = crypto.randomBytes(32).toString('hex');
-        
+
         // Store Google profile data
         storeGoogleProfile(profileCode, {
           googleId: req.user.googleId,
@@ -1023,14 +1094,23 @@ router.get('/google/callback',
           name: req.user.name,
           profilePicture: req.user.profilePicture
         });
-        
+
         // Redirect to profile completion page
+        if (mobileRedirect) {
+          // The app has no page to read the profile from, so the details it
+          // needs to prefill the form ride along with the code.
+          return res.redirect(withParams(mobileRedirect, {
+            profileCode,
+            email: req.user.email || '',
+            name: req.user.name || '',
+          }));
+        }
         return res.redirect(`${clientUrl}/auth/complete-profile?code=${profileCode}`);
       }
-      
+
       // Existing user - generate auth code
       const authCode = crypto.randomBytes(32).toString('hex');
-      
+
       // Store auth code with user data temporarily (5 min TTL)
       storeAuthCode(authCode, req.user.id, {
         email: req.user.email,
@@ -1038,11 +1118,14 @@ router.get('/google/callback',
       });
 
       // Redirect to frontend with authorization code (not JWT)
+      if (mobileRedirect) {
+        return res.redirect(withParams(mobileRedirect, { code: authCode }));
+      }
       res.redirect(`${clientUrl}/auth/callback?code=${authCode}`);
     } catch (error) {
       console.error('Google OAuth callback error:', error);
-      const clientUrl = process.env.CLIENT_URL || 'http://localhost:3000';
-      res.redirect(`${clientUrl}/auth/login?error=auth_failed`);
+      const base = mobileRedirect || `${clientUrl}/auth/login`;
+      res.redirect(withParams(base, { error: 'auth_failed' }));
     }
   }
 );
