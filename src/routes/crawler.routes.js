@@ -14,7 +14,9 @@ router.get('/sources', async (req, res, next) => {
   try {
     const result = await pool.query(
       `SELECT cs.*,
-              (SELECT COUNT(*)::int FROM jobs j WHERE j.source_key = cs.key) AS total_jobs
+              (SELECT COUNT(*)::int FROM jobs j WHERE j.source_key = cs.key) AS total_jobs,
+              (SELECT COUNT(*)::int FROM cms_posts p WHERE p.source_key = cs.key) AS total_posts,
+              (SELECT COUNT(*)::int FROM cms_posts p WHERE p.source_key = cs.key AND p.status = 'draft') AS draft_posts
        FROM crawler_sources cs
        ORDER BY cs.display_name ASC`
     );
@@ -134,6 +136,23 @@ router.get('/sources/:id/scraped', async (req, res, next) => {
   try {
     const { id } = req.params;
     const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 20));
+
+    // Govt-job sources land in cms_posts, not the scraped_jobs/jobs pair.
+    const source = await pool.query('SELECT key FROM crawler_sources WHERE id = $1', [id]);
+    if (source.rows.length === 0) return next(new AppError('Source not found', 404));
+    if (source.rows[0].key === 'sarkariresult') {
+      const posts = await pool.query(
+        `SELECT id, slug AS external_id, source_url AS external_url, source_scraped_at AS scraped_at,
+                title, category, status, organization AS company_name
+         FROM cms_posts
+         WHERE source_key = $1
+         ORDER BY source_scraped_at DESC NULLS LAST
+         LIMIT $2`,
+        [source.rows[0].key, limit]
+      );
+      return res.json({ success: true, scraped: posts.rows });
+    }
+
     const result = await pool.query(
       `SELECT sj.id, sj.external_id, sj.external_url, sj.scraped_at,
               j.title, j.location, c.name AS company_name

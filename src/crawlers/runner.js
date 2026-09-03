@@ -54,7 +54,16 @@ async function fetchWithUA(url, opts = {}) {
   }
 }
 
+// Sources that write CMS posts instead of jobs and so bypass the job-board
+// adapter registry entirely.
+const GOVT_SOURCE_KEYS = new Set(['sarkariresult']);
+
 export async function runSource(source, { runId: existingRunId, triggeredBy = 'cron' } = {}) {
+  if (GOVT_SOURCE_KEYS.has(source.key)) {
+    const { runGovtSource } = await import('./govtRunner.js');
+    return runGovtSource(source, { runId: existingRunId, triggeredBy });
+  }
+
   // Reuse runId if provided by route, else create a new run row.
   let runId = existingRunId;
   if (!runId) {

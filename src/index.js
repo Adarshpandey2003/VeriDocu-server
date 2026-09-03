@@ -46,6 +46,8 @@ import bulkOnboardRoutes from './routes/bulk-onboard.routes.js';
 import interviewRoutes from './routes/interview.routes.js';
 import hrFeatureRoutes from './routes/hr-features.routes.js';
 import crawlerRoutes from './routes/crawler.routes.js';
+import govtPortalRoutes from './portal/govtPortal.routes.js';
+import { isPortalHost } from './portal/config.js';
 import pool from './config/database.js';
 
 // Import middleware
@@ -157,6 +159,16 @@ if (process.env.NODE_ENV === 'development') {
   });
 }
 
+// Public government-jobs portal, served on its own hostname (GOVT_PORTAL_HOST).
+// Mounted before every other route so the portal owns the whole path space on
+// that host; /api and /health stay shared so a single Vercel project can serve
+// both. Requests on any other hostname fall straight through.
+app.use((req, res, next) => {
+  if (!isPortalHost(req)) return next();
+  if (req.path.startsWith('/api/') || req.path === '/health' || req.path.startsWith('/uploads/')) return next();
+  return govtPortalRoutes(req, res, next);
+});
+
 // Health check
 app.get('/health', (req, res) => {
   res.json({ 
@@ -243,6 +255,12 @@ const runCmsMigrations = async () => {
     `);
     // Add documents column to existing installs that ran the original migration
     await pool.query(`ALTER TABLE cms_posts ADD COLUMN IF NOT EXISTS documents JSONB DEFAULT '[]'`);
+    // Crawler attribution: NULL for posts written by hand in the admin UI.
+    await pool.query(`ALTER TABLE cms_posts ADD COLUMN IF NOT EXISTS source_key TEXT`);
+    await pool.query(`ALTER TABLE cms_posts ADD COLUMN IF NOT EXISTS source_url TEXT`);
+    await pool.query(`ALTER TABLE cms_posts ADD COLUMN IF NOT EXISTS source_scraped_at TIMESTAMPTZ`);
+    await pool.query(`CREATE UNIQUE INDEX IF NOT EXISTS idx_cms_posts_source_url ON cms_posts(source_url) WHERE source_url IS NOT NULL`);
+    await pool.query(`CREATE INDEX IF NOT EXISTS idx_cms_posts_source_key ON cms_posts(source_key)`);
     // Indexes
     await pool.query(`CREATE INDEX IF NOT EXISTS idx_cms_posts_slug ON cms_posts(slug)`);
     await pool.query(`CREATE INDEX IF NOT EXISTS idx_cms_posts_category ON cms_posts(category)`);
@@ -663,6 +681,20 @@ const runCrawlerMigration = async () => {
         ('timesjobs',     'TimesJobs'),
         ('shine',         'Shine'),
         ('freshersworld', 'Freshersworld')
+      ON CONFLICT (key) DO NOTHING
+    `);
+
+    // Govt-jobs source. `search_queries` holds SarkariResult's listing paths, so
+    // the categories it crawls stay editable from the admin crawler UI.
+    await pool.query(`
+      INSERT INTO crawler_sources (key, display_name, schedule_cron, search_queries, max_per_run)
+      VALUES (
+        'sarkariresult',
+        'SarkariResult (Govt Jobs)',
+        '0 3 * * *',
+        ARRAY['latest-jobs', 'result', 'admit-card', 'answer-key', 'syllabus', 'admission'],
+        40
+      )
       ON CONFLICT (key) DO NOTHING
     `);
 
