@@ -1,7 +1,15 @@
+import dotenv from 'dotenv';
 import { Resend } from 'resend';
 
+dotenv.config();
+
 // Test if Resend API key is valid
-const RESEND_API_KEY = 're_5hACm1AC_LCxnoby5t7MDDDktLbftVDvj';
+const RESEND_API_KEY = process.env.RESEND_API_KEY;
+
+if (!RESEND_API_KEY) {
+  console.error('❌ RESEND_API_KEY is not set. Add it to your .env file.');
+  process.exit(1);
+}
 
 async function testResendApiKey() {
   console.log('\n🔍 Testing Resend API Key...\n');
