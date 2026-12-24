@@ -1,7 +1,15 @@
 import pg from 'pg';
+import dotenv from 'dotenv';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { readFileSync } from 'fs';
+
+dotenv.config();
+
+if (!process.env.DATABASE_URL) {
+  console.error('❌ DATABASE_URL is not set. Add it to your .env file.');
+  process.exit(1);
+}
 
 const { Pool } = pg;
 
@@ -9,7 +17,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL || 'postgresql://postgres.rkfvqsdklbzfozfgizmk:1229141198%40Ap@aws-1-eu-west-1.pooler.supabase.com:5432/postgres',
+  connectionString: process.env.DATABASE_URL,
   ssl: {
     rejectUnauthorized: false
   }
