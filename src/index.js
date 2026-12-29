@@ -48,6 +48,7 @@ import hrFeatureRoutes from './routes/hr-features.routes.js';
 import crawlerRoutes from './routes/crawler.routes.js';
 import govtPortalRoutes from './portal/govtPortal.routes.js';
 import { isPortalHost } from './portal/config.js';
+import contactRoutes from './routes/contact.routes.js';
 import pool from './config/database.js';
 
 // Import middleware
@@ -183,6 +184,7 @@ app.use('/', publicRoutes);
 
 // API Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/contact', contactRoutes);
 app.use('/api/companies', companyVerificationRoutes);
 app.use('/api/companies', companyRoutes);
 app.use('/api/candidates', candidateVerificationRoutes);

@@ -155,7 +155,7 @@ Professional Verification Platform
 }
 
 // ── Generic HTML email sender (reused by HR templates) ─────────────────
-async function sendBrandedEmail({ to, subject, heading, bodyHtml, ctaText, ctaUrl, footerNote, attachments }) {
+async function sendBrandedEmail({ to, subject, heading, bodyHtml, ctaText, ctaUrl, footerNote, attachments, replyTo }) {
   const from = process.env.FROM_EMAIL || 'onboarding@resend.dev';
 
   if (!RESEND_API_KEY || !resend) {
@@ -204,6 +204,7 @@ async function sendBrandedEmail({ to, subject, heading, bodyHtml, ctaText, ctaUr
       html,
     };
     if (attachments) payload.attachments = attachments;
+    if (replyTo) payload.replyTo = replyTo;
 
     const { data, error } = await resend.emails.send(payload);
     if (error) {
@@ -343,4 +344,29 @@ export async function sendApplicationStatusEmail({ to, candidateName, companyNam
   });
 }
 
-export default { sendOtpEmail, sendCollaboratorInvite, sendInterviewInvite, sendInterviewConfirmation, sendBulkOnboardInvite, sendApplicationStatusEmail };
+// ── Contact form message to the VeriBoard team ──────────────────────────
+const escapeHtml = (value) => String(value ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
+
+export async function sendContactMessage({ name, email, company, subjectLabel, message }) {
+  return sendBrandedEmail({
+    to: process.env.CONTACT_EMAIL || 'veriboard1@gmail.com',
+    replyTo: email,
+    subject: escapeHtml(`Website contact: ${subjectLabel}`),
+    heading: 'New message from the website',
+    bodyHtml: `
+      <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+      <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+      <p><strong>Company:</strong> ${escapeHtml(company) || 'Not given'}</p>
+      <p><strong>Subject:</strong> ${escapeHtml(subjectLabel)}</p>
+      <p style="white-space:pre-wrap;background:#f3f4f6;padding:14px;border-radius:8px;">${escapeHtml(message)}</p>
+    `,
+    footerNote: 'Reply to this email to answer the sender directly.',
+  });
+}
+
+export default { sendContactMessage, sendOtpEmail, sendCollaboratorInvite, sendInterviewInvite, sendInterviewConfirmation, sendBulkOnboardInvite, sendApplicationStatusEmail };

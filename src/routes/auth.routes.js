@@ -7,6 +7,7 @@ import pool from '../config/database.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { protect } from '../middleware/auth.js';
 import { sendOtpEmail } from '../utils/mailer.js';
+import { sealRegistration, openRegistration } from '../utils/pendingRegistration.js';
 import passport from '../config/passport.js';
 
 // Temporary in-memory store for OAuth authorization codes
@@ -440,9 +441,11 @@ router.post(
       }
 
       // Send verification email
+      let mailSent = false;
       try {
         const emailResult = await sendOtpEmail(email, code, 'register');
         if (emailResult.ok) {
+          mailSent = true;
           console.log(`[AUTH] ✅ Registration email sent successfully! Message ID: ${emailResult.messageId}`);
         } else if (emailResult.skipped) {
           console.warn(`[AUTH] ⚠️  Email sending skipped (Resend not configured)`);
@@ -456,18 +459,28 @@ router.post(
         console.error('[AUTH] ❌ Error sending registration OTP:', err.message || err);
       }
 
-      // Return success with OTP requirement; keep registration data server-side
-      storePendingRegistration(email, { name, hashedPassword, accountType, companyName });
+      // Without the code nobody can finish signing up, so don't claim it was sent.
+      // Outside production the code is in the server log instead.
+      if (!mailSent && process.env.NODE_ENV === 'production') {
+        return next(new AppError('We could not send your verification code. Please try again in a few minutes.', 502));
+      }
+
+      // Return success with OTP requirement; keep registration data server-side,
+      // with an encrypted copy for when another instance handles /verify-email
+      const pending = { name, hashedPassword, accountType, companyName };
+      storePendingRegistration(email, pending);
 
       res.status(201).json({
         success: true,
         message: 'Verification code sent to your email. Please verify to complete registration.',
         requiresVerification: true,
         email: email,
+        mailSent,
         registrationData: {
           name,
           accountType,
           companyName,
+          pendingToken: sealRegistration(email, pending),
         },
       });
     } catch (error) {
@@ -488,7 +501,9 @@ router.post('/verify-email', async (req, res, next) => {
 
     // Prefer server-side store; fall back to request body for backward compat
     const serverRegData = retrievePendingRegistration(email);
-    const effectiveRegData = serverRegData || registrationData;
+    const effectiveRegData = serverRegData
+      || openRegistration(email, registrationData?.pendingToken)
+      || registrationData;
 
     if (!effectiveRegData?.name || !effectiveRegData?.hashedPassword || !effectiveRegData?.accountType) {
       return next(new AppError('Registration data not found. Please register again.', 400));
