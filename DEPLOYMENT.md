@@ -24,6 +24,9 @@ JWT_EXPIRES_IN=7d
 CORS_ORIGIN=https://your-client-url.vercel.app
 RATE_LIMIT_WINDOW_MS=900000
 RATE_LIMIT_MAX_REQUESTS=100
+RESEND_API_KEY=your_resend_api_key
+FROM_EMAIL=an_address_on_a_domain_verified_in_resend
+CONTACT_EMAIL=inbox_for_website_contact_messages
 ```
 
 **Important**: Get the `SUPABASE_SERVICE_KEY` from your Supabase project settings → API → service_role key. This key is required for server-side storage operations like file uploads.
